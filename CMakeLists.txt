@@ -147,6 +147,7 @@ set (WSJT_QT_CONF_DESTINATION ${QT_CONF_DESTINATION} CACHE PATH "Path for the qt
 # Project sources
 #
 set (wsjt_qt_CXXSRCS
+  CryptoUtils.cpp
   qt_helpers.cpp
   MessageBox.cpp
   MetaDataRegistry.cpp
@@ -407,6 +408,20 @@ find_package (FFTW3 REQUIRED COMPONENTS single threads)
 #
 # hamlib setup
 #
+set (JS8_BUNDLED_HAMLIB_ROOT "${CMAKE_SOURCE_DIR}/third_party/Hamlib-ucrt64")
+if (WIN32 AND EXISTS "${JS8_BUNDLED_HAMLIB_ROOT}/include/hamlib/rig.h")
+  set (Hamlib_INCLUDE_DIR "${JS8_BUNDLED_HAMLIB_ROOT}/include" CACHE PATH "Bundled Hamlib include dir" FORCE)
+
+  if (EXISTS "${JS8_BUNDLED_HAMLIB_ROOT}/lib/libhamlib.dll.a")
+    set (Hamlib_LIBRARY "${JS8_BUNDLED_HAMLIB_ROOT}/lib/libhamlib.dll.a" CACHE FILEPATH "Bundled Hamlib import library" FORCE)
+  elseif (EXISTS "${JS8_BUNDLED_HAMLIB_ROOT}/lib/libhamlib-4.dll")
+    set (Hamlib_LIBRARY "${JS8_BUNDLED_HAMLIB_ROOT}/lib/libhamlib-4.dll" CACHE FILEPATH "Bundled Hamlib DLL" FORCE)
+  elseif (EXISTS "${JS8_BUNDLED_HAMLIB_ROOT}/bin/libhamlib-4.dll")
+    set (Hamlib_LIBRARY "${JS8_BUNDLED_HAMLIB_ROOT}/bin/libhamlib-4.dll" CACHE FILEPATH "Bundled Hamlib DLL" FORCE)
+  endif ()
+
+  message (STATUS "Using bundled Hamlib from ${JS8_BUNDLED_HAMLIB_ROOT}")
+endif ()
 find_package (Hamlib REQUIRED)
 find_program (RIGCTL_EXE rigctl)
 find_program (RIGCTLD_EXE rigctld)
@@ -595,8 +610,9 @@ qt6_add_resources (wsjtx_RESOURCES_RCC ${CMAKE_BINARY_DIR}/wsjtx.qrc)
 
 # AX COM servers
 if (WIN32)
-  include (QtAxMacros)
-  wrap_ax_server (GENAXSRCS ${AXSERVERSRCS})
+  set (GENAXSRCS
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/omnirig_generated/OmniRig.cpp
+  )
 endif (WIN32)
 
 
@@ -606,6 +622,12 @@ endif (WIN32)
 
 # build a library of package Qt functionality
 add_library (wsjt_qt STATIC ${wsjt_qt_CXXSRCS} ${wsjt_qt_GENUISRCS} ${GENAXSRCS})
+
+if (WIN32)
+  target_include_directories (wsjt_qt PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/omnirig_generated
+  )
+endif (WIN32)
 # set wsjtx_udp exports to static variants
 target_compile_definitions (wsjt_qt PUBLIC UDP_STATIC_DEFINE)
 target_link_libraries (wsjt_qt Hamlib::Hamlib Qt6::Widgets Qt6::Network Qt6::SerialPort)

@@ -1,0 +1,36 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource>
+    <file alias="\cty.dat">C:\Users\darre\Desktop\js8call_backup\js8call\cty.dat</file>
+    <file alias="\icon_128x128.png">C:\Users\darre\Desktop\js8call_backup\js8call\icons\Darwin\JS8Call.iconset\icon_128x128.png</file>
+    <file alias="\gpl-v3-logo.svg">C:\Users\darre\Desktop\js8call_backup\js8call\contrib\gpl-v3-logo.svg</file>
+    <file alias="\Palettes\Banana.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Banana.pal</file>
+    <file alias="\Palettes\Blue1.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Blue1.pal</file>
+    <file alias="\Palettes\Blue2.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Blue2.pal</file>
+    <file alias="\Palettes\Blue3.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Blue3.pal</file>
+    <file alias="\Palettes\Brown.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Brown.pal</file>
+    <file alias="\Palettes\Cyan1.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Cyan1.pal</file>
+    <file alias="\Palettes\Cyan2.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Cyan2.pal</file>
+    <file alias="\Palettes\Cyan3.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Cyan3.pal</file>
+    <file alias="\Palettes\Default.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Default.pal</file>
+    <file alias="\Palettes\Digipan.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Digipan.pal</file>
+    <file alias="\Palettes\Fldigi.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Fldigi.pal</file>
+    <file alias="\Palettes\Gray1.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Gray1.pal</file>
+    <file alias="\Palettes\Gray2.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Gray2.pal</file>
+    <file alias="\Palettes\Green1.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Green1.pal</file>
+    <file alias="\Palettes\Green2.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Green2.pal</file>
+    <file alias="\Palettes\Jungle.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Jungle.pal</file>
+    <file alias="\Palettes\Linrad.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Linrad.pal</file>
+    <file alias="\Palettes\Negative.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Negative.pal</file>
+    <file alias="\Palettes\Orange.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Orange.pal</file>
+    <file alias="\Palettes\Pink.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Pink.pal</file>
+    <file alias="\Palettes\Rainbow.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Rainbow.pal</file>
+    <file alias="\Palettes\Scope.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Scope.pal</file>
+    <file alias="\Palettes\Sunburst.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Sunburst.pal</file>
+    <file alias="\Palettes\VK4BDJ.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\VK4BDJ.pal</file>
+    <file alias="\Palettes\YL2KF.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\YL2KF.pal</file>
+    <file alias="\Palettes\Yellow1.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Yellow1.pal</file>
+    <file alias="\Palettes\Yellow2.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\Yellow2.pal</file>
+    <file alias="\Palettes\ZL1FZ.pal">C:\Users\darre\Desktop\js8call_backup\js8call\Palettes\ZL1FZ.pal</file>
+  </qresource>
+</RCC>

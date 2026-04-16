@@ -1,0 +1,24 @@
+{
+	"BUILD_DIR" : "/mnt/c/Users/darre/Desktop/js8call_backup/js8call/build/js8call_autogen",
+	"CMAKE_BINARY_DIR" : "/mnt/c/Users/darre/Desktop/js8call_backup/js8call/build",
+	"CMAKE_CURRENT_BINARY_DIR" : "/mnt/c/Users/darre/Desktop/js8call_backup/js8call/build",
+	"CMAKE_CURRENT_SOURCE_DIR" : "/mnt/c/Users/darre/Desktop/js8call_backup/js8call",
+	"CMAKE_SOURCE_DIR" : "/mnt/c/Users/darre/Desktop/js8call_backup/js8call",
+	"GENERATOR" : "Ninja",
+	"INCLUDE_DIR" : "/mnt/c/Users/darre/Desktop/js8call_backup/js8call/build/js8call_autogen/include",
+	"INPUTS" : 
+	[
+		"/mnt/c/Users/darre/Desktop/js8call_backup/js8call/artwork/down.png",
+		"/mnt/c/Users/darre/Desktop/js8call_backup/js8call/artwork/up.png"
+	],
+	"LOCK_FILE" : "/mnt/c/Users/darre/Desktop/js8call_backup/js8call/build/CMakeFiles/js8call_autogen.dir/AutoRcc_images_EWIEGA46WW_Lock.lock",
+	"MULTI_CONFIG" : false,
+	"OPTIONS" : [ "-name", "images" ],
+	"OUTPUT_CHECKSUM" : "EWIEGA46WW",
+	"OUTPUT_NAME" : "qrc_images.cpp",
+	"RCC_EXECUTABLE" : "/usr/lib/qt6/libexec/rcc",
+	"RCC_LIST_OPTIONS" : [ "--list" ],
+	"SETTINGS_FILE" : "/mnt/c/Users/darre/Desktop/js8call_backup/js8call/build/CMakeFiles/js8call_autogen.dir/AutoRcc_images_EWIEGA46WW_Used.txt",
+	"SOURCE" : "/mnt/c/Users/darre/Desktop/js8call_backup/js8call/images.qrc",
+	"VERBOSITY" : 0
+}
