@@ -1,0 +1,7 @@
+set(__QT_DEPLOY_TARGET_wsjt_qt_FILE C:/Users/darre/Desktop/js8call_backup/js8call/build-win/libwsjt_qt.a)
+set(__QT_DEPLOY_TARGET_wsjt_qt_TYPE STATIC_LIBRARY)
+set(__QT_DEPLOY_TARGET_wsjt_qtmm_FILE C:/Users/darre/Desktop/js8call_backup/js8call/build-win/libwsjt_qtmm.a)
+set(__QT_DEPLOY_TARGET_wsjt_qtmm_TYPE STATIC_LIBRARY)
+set(__QT_DEPLOY_TARGET_js8call_FILE C:/Users/darre/Desktop/js8call_backup/js8call/build-win/js8call.exe)
+set(__QT_DEPLOY_TARGET_js8call_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_js8call_RUNTIME_DLLS C:/msys64/ucrt64/bin/Qt6SerialPort.dll;C:/msys64/ucrt64/bin/Qt6Widgets.dll;C:/msys64/ucrt64/bin/Qt6Multimedia.dll;C:/msys64/ucrt64/bin/Qt6Network.dll;C:/msys64/ucrt64/bin/Qt6Gui.dll;C:/msys64/ucrt64/bin/Qt6Concurrent.dll;C:/msys64/ucrt64/bin/Qt6Core.dll)
