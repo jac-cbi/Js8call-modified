@@ -489,14 +489,14 @@ void OmniRigTransceiver::handle_params_change (int rig_number, int params)
           auto f = readable_params_ & OmniRig::PM_FREQA ? rig_->FreqA () : rig_->Freq ();
           update_rx_frequency (f);
           update_other_frequency (f);
-          update_mode (map_mode (rig_->Mode ()));
+          update_mode (map_mode (static_cast<OmniRig::RigParamX>(rig_->Mode ())));
         }
       if (params & OmniRig::PM_VFOSWAP)
         {
           auto temp = state ().tx_frequency ();
           update_other_frequency (state ().frequency ());
           update_rx_frequency (temp);
-          update_mode (map_mode (rig_->Mode ()));
+          update_mode (map_mode (static_cast<OmniRig::RigParamX>(rig_->Mode ())));
         }
       if (params & OmniRig::PM_SPLITON)
         {

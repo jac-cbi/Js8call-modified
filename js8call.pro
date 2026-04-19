@@ -3,7 +3,8 @@
 # Project created by QtCreator 2011-07-07T08:39:24
 #
 #-------------------------------------------------
-
+SOURCES += CryptoUtils.cpp
+HEADERS += CryptoUtils.h
 QT       += network multimedia
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 CONFIG   += thread

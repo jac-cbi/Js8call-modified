@@ -17,10 +17,20 @@
 #include <string_view>
 #include <vector>
 #include <boost/crc.hpp>
+
+#include <QMessageBox>
+#include <QDebug>
+
+#include <QLabel>
+#include <QStatusBar>
+#include <QDockWidget>
+#include "CryptoUtils.h"
+
 #include <fftw3.h>
 #include <QLineEdit>
 #include <QRegularExpressionValidator>
 #include <QRegularExpression>
+#include <QRegularExpressionMatch>
 #include <QDesktopServices>
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
@@ -393,6 +403,25 @@ MainWindow::MainWindow(QString  const & program_info,
   m_manual {&m_network_manager}
 {
   ui->setupUi(this);
+  setupDecryptOutputDock();
+  setWindowTitle(windowTitle() + " [DECRYPT-BUILD-2]");
+
+auto cryptoLabel = new QLabel("AES Key:", this);
+
+m_cryptoKeyEdit = new QLineEdit(this);
+m_cryptoKeyEdit->setMaxLength(16);
+m_cryptoKeyEdit->setFixedWidth(170);
+m_cryptoKeyEdit->setPlaceholderText("16 chars");
+m_cryptoKeyEdit->setEchoMode(QLineEdit::Password);
+
+m_encryptMsgCheck = new QCheckBox("Encrypt MSG", this);
+m_autoDecryptCheck = new QCheckBox("Auto-decrypt", this);
+m_autoDecryptCheck->setChecked(true);
+
+statusBar()->addPermanentWidget(cryptoLabel);
+statusBar()->addPermanentWidget(m_cryptoKeyEdit);
+statusBar()->addPermanentWidget(m_encryptMsgCheck);
+statusBar()->addPermanentWidget(m_autoDecryptCheck);
 
   createStatusBar();
   add_child_to_event_filter (this);
@@ -1373,6 +1402,38 @@ MainWindow::MainWindow(QString  const & program_info,
   if (!m_valid) throw std::runtime_error {"Fatal initialization exception"};
 }
 
+
+void MainWindow::setupDecryptOutputDock()
+{
+    m_decryptDock = new QDockWidget(tr("Decrypted Output"), this);
+    m_decryptDock->setObjectName("decryptOutputDock");
+    m_decryptDock->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::RightDockWidgetArea);
+
+    m_decryptOutput = new QTextEdit(m_decryptDock);
+    m_decryptOutput->setReadOnly(true);
+    m_decryptOutput->setAcceptRichText(false);
+    m_decryptOutput->setPlaceholderText("Completed decrypted messages will appear here...");
+
+    m_decryptDock->setWidget(m_decryptOutput);
+    addDockWidget(Qt::BottomDockWidgetArea, m_decryptDock);
+}
+
+void MainWindow::appendDecryptedOutput(const CommandDetail &d, const QString &plainText)
+{
+    if (!m_decryptOutput) {
+        return;
+    }
+
+    QString line = QString("[%1] %2 -> %3 %4 | %5")
+        .arg(d.utcTimestamp.toString("hh:mm:ss"))
+        .arg(d.from)
+        .arg(d.to)
+        .arg(d.cmd.trimmed())
+        .arg(plainText);
+
+    m_decryptOutput->append(line);
+}
+
 void
 MainWindow::checkVersion(bool const alertOnUpToDate)
 {
@@ -1966,6 +2027,9 @@ void MainWindow::writeSettings()
   m_settings->setValue ("geometry", saveGeometry ());
   m_settings->setValue ("geometryNoControls", m_geometryNoControls);
   m_settings->setValue ("state", saveState ());
+  m_settings->setValue("CryptoKey", currentCryptoKey());
+m_settings->setValue("EncryptMsg", m_encryptMsgCheck ? m_encryptMsgCheck->isChecked() : false);
+m_settings->setValue("AutoDecrypt", m_autoDecryptCheck ? m_autoDecryptCheck->isChecked() : true);
 
   m_settings->setValue("MainSplitter", ui->mainSplitter->saveState());
   m_settings->setValue("TextHorizontalSplitter", ui->textHorizontalSplitter->saveState());
@@ -2050,6 +2114,17 @@ void MainWindow::readSettings()
 
   m_geometryNoControls = m_settings->value ("geometryNoControls",saveGeometry()).toByteArray();
   restoreState (m_settings->value ("state", saveState ()).toByteArray ());
+
+  if (m_cryptoKeyEdit) {
+    m_cryptoKeyEdit->setText(m_settings->value("CryptoKey", "").toString());
+}
+if (m_encryptMsgCheck) {
+    m_encryptMsgCheck->setChecked(m_settings->value("EncryptMsg", false).toBool());
+}
+if (m_autoDecryptCheck) {
+    m_autoDecryptCheck->setChecked(m_settings->value("AutoDecrypt", true).toBool());
+}
+
 
   auto mainSplitterState = m_settings->value("MainSplitter").toByteArray();
   if(!mainSplitterState.isEmpty()){
@@ -4107,7 +4182,8 @@ MainWindow::processDecodeEvent(JS8::Event::Variant const & event)
             cmd.snr = decodedtext.snr();
             cmd.utcTimestamp = DriftingDateTime::currentDateTimeUtc();
             cmd.bits = decodedtext.bits();
-            cmd.extra = parts.length() > 2 ? parts.mid(3).join(" ") : "";
+            cmd.extra = QString();
+            cmd.text  = parts.length() > 3 ? parts.mid(3).join(" ").trimmed() : QString();
             cmd.submode = decodedtext.submode();
             cmd.tdrift = m_wideGraph->shouldAutoSyncSubmode(cmd.submode) ? DriftingDateTime::drift()/1000.0 : decodedtext.dt();
 
@@ -5346,31 +5422,28 @@ QString MainWindow::appendMessage(QString const& text, bool isData, bool *pDisab
 }
 
 QString MainWindow::createMessageTransmitQueue(QString const& text, bool reset, bool isData, bool *pDisableTypeahead){
-  if(reset){
-      resetMessageTransmitQueue();
-  }
+    if(reset){
+        resetMessageTransmitQueue();
+    }
 
-  auto frames = buildMessageFrames(text, isData, pDisableTypeahead);
+    auto frames = buildMessageFrames(text, isData, pDisableTypeahead);
 
-  QStringList lines;
-  foreach(auto frame, frames){
-      auto dt = DecodedText(frame.first, frame.second, m_nSubMode);
-      lines.append(dt.message());
-  }
+    QStringList lines;
+    foreach(auto frame, frames){
+        auto dt = DecodedText(frame.first, frame.second, m_nSubMode);
+        lines.append(dt.message());
+    }
 
-  m_txFrameQueue.append(frames);
-  m_txFrameCount += frames.length();
+    m_txFrameQueue.append(frames);
+    m_txFrameCount += frames.length();
 
-  // TODO: jsherer - move this outside of create message transmit queue
-  // if we're transmitting a message to be displayed, we should bump the repeat buttons...
 #if JS8HB_RESET_HB_TIMER_ON_TX
-  resetAutomaticIntervalTransmissions(false, false);
+    resetAutomaticIntervalTransmissions(false, false);
 #else
-  resetCQTimer(false);
+    resetCQTimer(false);
 #endif
 
-  // return the text
-  return lines.join("");
+    return lines.join("");
 }
 
 void MainWindow::restoreMessage(){
@@ -5424,43 +5497,214 @@ MainWindow::tableSelectionChanged(QItemSelection const &,
     callsignSelectedChanged(m_prevSelectedCallsign, selectedCall);
   }
 }
+QString MainWindow::currentCryptoKey() const
+{
+  return m_cryptoKeyEdit ? m_cryptoKeyEdit->text() : QString();
+}
 
+bool MainWindow::cryptoKeyValid() const
+{
+  return currentCryptoKey().size() == 16;
+}
+
+QString MainWindow::encryptDirectedMessageBody(const QString &text) const
+{
+  if (!m_encryptMsgCheck || !m_encryptMsgCheck->isChecked()) {
+    return text;
+  }
+
+  if (!cryptoKeyValid()) {
+    return text;
+  }
+
+  QString body = text.trimmed();
+  if (body.isEmpty()) {
+    return text;
+  }
+
+  try {
+    auto encryptPayload = [this](const QString &payload) -> QString {
+  QString trimmedPayload = payload.trimmed();
+  if (trimmedPayload.isEmpty()) {
+    return {};
+  }
+  if (CryptoUtils::looksEncrypted(trimmedPayload)) {
+    return trimmedPayload;
+  }
+  return CryptoUtils::encryptForJs8Msg(trimmedPayload, currentCryptoKey());
+};
+
+    QRegularExpression callMsgToRe(R"(^(?<call>\S+)\s+MSG TO:(?<dest>\S+)\s+(?<payload>.+)$)");
+    auto callMsgToMatch = callMsgToRe.match(body);
+    if (callMsgToMatch.hasMatch()) {
+      QString encrypted = encryptPayload(callMsgToMatch.captured("payload"));
+      return encrypted.isEmpty()
+          ? text
+          : QString("%1 MSG TO:%2 %3")
+                .arg(callMsgToMatch.captured("call"))
+                .arg(callMsgToMatch.captured("dest"))
+                .arg(encrypted);
+    }
+
+    QRegularExpression callMsgRe(R"(^(?<call>\S+)\s+MSG\s+(?<payload>.+)$)");
+    auto callMsgMatch = callMsgRe.match(body);
+    if (callMsgMatch.hasMatch()) {
+      QString encrypted = encryptPayload(callMsgMatch.captured("payload"));
+      return encrypted.isEmpty()
+          ? text
+          : QString("%1 MSG %2")
+                .arg(callMsgMatch.captured("call"))
+                .arg(encrypted);
+    }
+
+    QRegularExpression msgToRe(R"(^MSG TO:(?<dest>\S+)\s+(?<payload>.+)$)");
+    auto msgToMatch = msgToRe.match(body);
+    if (msgToMatch.hasMatch()) {
+      QString encrypted = encryptPayload(msgToMatch.captured("payload"));
+      return encrypted.isEmpty()
+          ? text
+          : QString("MSG TO:%1 %2")
+                .arg(msgToMatch.captured("dest"))
+                .arg(encrypted);
+    }
+
+    QRegularExpression msgRe(R"(^MSG\s+(?<payload>.+)$)");
+    auto msgMatch = msgRe.match(body);
+    if (msgMatch.hasMatch()) {
+      QString encrypted = encryptPayload(msgMatch.captured("payload"));
+      return encrypted.isEmpty() ? text : QString("MSG %1").arg(encrypted);
+    }
+
+    return text;
+  } catch (...) {
+    return text;
+  }
+}
+
+QString MainWindow::decryptEncryptedPayload(const QString &text, bool *ok) const
+{
+  if (ok) {
+    *ok = false;
+  }
+
+  if (!m_autoDecryptCheck || !m_autoDecryptCheck->isChecked()) {
+    return text;
+  }
+
+  if (!cryptoKeyValid()) {
+    return text;
+  }
+
+  QString original = text.trimmed();
+  QString t = original;
+
+  int encPos = t.indexOf("ENC:");
+  if (encPos < 0) {
+    return text;
+  }
+
+  t = t.mid(encPos).trimmed();
+
+  QRegularExpression re(R"(ENC:([0-9A-Fa-f]+))");
+  QRegularExpressionMatch match = re.match(t);
+  if (!match.hasMatch()) {
+    // partial or malformed encrypted text: do not try yet
+    return text;
+  }
+
+  QString hex = match.captured(1);
+
+  // AES ciphertext must be whole bytes and whole 16-byte blocks.
+  if (hex.isEmpty() || (hex.size() % 2) != 0) {
+    return text;
+  }
+
+  if (((hex.size() / 2) % 16) != 0) {
+    return text;
+  }
+
+  QString encOnly = "ENC:" + hex;
+
+  try {
+
+    qDebug() << "RX decrypt try:"
+         << "payload=" << encOnly
+         << "keyLen=" << currentCryptoKey().size()
+         << "auto=" << (m_autoDecryptCheck && m_autoDecryptCheck->isChecked());
+
+    QString plain = CryptoUtils::decryptForJs8Msg(encOnly, currentCryptoKey(), ok);
+
+    if (ok && *ok) {
+      return plain;
+    }
+
+    return text;
+  } catch (...) {
+    return text;
+  }
+}
 QList<QPair<QString, int>> MainWindow::buildMessageFrames(const QString &text, bool isData, bool *pDisableTypeahead){
-    // prepare selected callsign for directed message
     QString selectedCall = callsignSelected();
 
-    // prepare compound
     QString mycall = m_config.my_callsign();
     QString mygrid = m_config.my_grid().left(4);
 
     bool forceIdentify = !m_config.avoid_forced_identify();
-
-    // TODO: might want to be more explicit?
     bool forceData = m_txFrameCountSent > 0 && isData;
 
     Varicode::MessageInfo info;
+
+    QString txText = text.trimmed();
+
+    // IMPORTANT:
+    // Do NOT block encryption just because isData is true.
+    // The first send path uses appendMessage(..., true, ...) during typeahead prep.
+    if (!txText.isEmpty() &&
+        m_encryptMsgCheck && m_encryptMsgCheck->isChecked() &&
+        cryptoKeyValid()) {
+
+        QRegularExpression alreadyStructured(
+            R"(^(?:\S+\s+MSG(?:\s+TO:\S+)?|MSG(?:\s+TO:\S+)?)\s+.+$)"
+        );
+
+        // Normalize plain typed text like "hey" into "MSG hey"
+        if (!alreadyStructured.match(txText).hasMatch()) {
+            txText = QString("MSG %1").arg(txText);
+        }
+
+        QString encryptedText = encryptDirectedMessageBody(txText);
+
+        if (encryptedText != txText) {
+            txText = encryptedText;
+
+            if (ui->extFreeTextMsgEdit) {
+                ui->extFreeTextMsgEdit->setPlainText(txText);
+            }
+
+            qDebug() << "TX ENCRYPTED:" << txText
+                     << "isData=" << isData
+                     << "forceData=" << forceData;
+        } else {
+            qDebug() << "TX NOT ENCRYPTED:" << txText
+                     << "isData=" << isData
+                     << "encryptChecked=" << (m_encryptMsgCheck && m_encryptMsgCheck->isChecked())
+                     << "keyValid=" << cryptoKeyValid();
+        }
+    }
+
     auto frames = Varicode::buildMessageFrames(
         mycall,
         mygrid,
         selectedCall,
-        text,
+        txText,
         forceIdentify,
         forceData,
         m_nSubMode,
         &info);
 
-    if(pDisableTypeahead){
-        // checksummed commands should not allow typeahead
+    if (pDisableTypeahead) {
         *pDisableTypeahead = (!info.dirCmd.isEmpty() && Varicode::isCommandChecksumed(info.dirCmd));
     }
-
-#if 0
-    qDebug() << "frames:";
-    foreach(auto frame, frames){
-        auto dt = DecodedText(frame.frame, frame.bits);
-        qDebug() << "->" << frame << dt.message() << Varicode::frameTypeString(dt.frameType());
-    }
-#endif
 
     return frames;
 }
@@ -8236,6 +8480,8 @@ void MainWindow::processRxActivity() {
 
     while (!m_rxActivityQueue.isEmpty()) {
         ActivityDetail d = m_rxActivityQueue.dequeue();
+                // Try to decrypt displayed directed text when possible.
+        
 
         if(canSendNetworkMessage()){
             sendNetworkMessage("RX.ACTIVITY", d.text, {
@@ -8541,15 +8787,16 @@ MainWindow::processBufferedActivity()
 
 
         if (valid) {
-            buffer.cmd.bits |= Varicode::JS8CallLast;
-            buffer.cmd.text = message;
-            buffer.cmd.isBuffered = true;
-            m_rxCommandQueue.append(buffer.cmd);
-        } else {
-            qDebug() << "Buffered message failed checksum...discarding";
-            qDebug() << "Checksum:" << checksum;
-            qDebug() << "Message:" << message;
-        }
+    buffer.cmd.bits |= Varicode::JS8CallLast;
+    buffer.cmd.text = message;
+    buffer.cmd.isBuffered = true;
+    m_rxCommandQueue.append(buffer.cmd);
+
+} else {
+    qDebug() << "Buffered message failed checksum.discarding";
+    qDebug() << "Checksum:" << checksum;
+    qDebug() << "Message:" << message;
+}
 
         // regardless of valid or not, remove the "complete" buffered message from the buffer cache
         m_messageBuffer.remove(freq);
@@ -8577,7 +8824,27 @@ void MainWindow::processCommandActivity() {
     auto now = DriftingDateTime::currentDateTimeUtc();
 
     while (!m_rxCommandQueue.isEmpty()) {
-        auto d = m_rxCommandQueue.dequeue();
+    auto d = m_rxCommandQueue.dequeue();
+
+    QString payload = !d.text.trimmed().isEmpty()
+                        ? d.text.trimmed()
+                        : d.extra.trimmed();
+
+    bool decrypted = false;
+    QString maybePlain;
+
+    if (m_autoDecryptCheck && m_autoDecryptCheck->isChecked() && !payload.isEmpty()) {
+        maybePlain = decryptEncryptedPayload(payload, &decrypted);
+    }
+
+    if (decrypted) {
+        d.text = maybePlain;
+        d.extra.clear();
+        appendDecryptedOutput(d, maybePlain);
+    }
+        
+
+
 
         auto selectedCallsign = callsignSelected();
         bool isAllCall = isAllCallIncluded(d.to);

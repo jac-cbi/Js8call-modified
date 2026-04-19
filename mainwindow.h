@@ -29,6 +29,9 @@
 #include <QLabel>
 #include <QProgressBar>
 
+#include <QLineEdit>
+#include <QCheckBox>
+
 #include <functional>
 #include <unordered_map>
 
@@ -57,13 +60,15 @@
 #include "JS8.hpp"
 #include "StationList.hpp"
 
-extern int volatile itone[JS8_NUM_SYMBOLS];   //Audio tones for all Tx symbols
+extern int volatile itone[JS8_NUM_SYMBOLS]; // Audio tones for all Tx symbols
 
 //--------------------------------------------------------------- MainWindow
-namespace Ui {
+namespace Ui
+{
   class MainWindow;
 }
-
+class QDockWidget;
+class QTextEdit;
 class QSettings;
 class QLineEdit;
 class QFont;
@@ -85,37 +90,36 @@ class JSCChecker;
 using namespace std;
 typedef std::function<void()> Callback;
 
-
 class MainWindow : public QMainWindow
 {
   Q_OBJECT;
 
   struct CallDetail;
   struct CommandDetail;
+
 public:
   using Frequency = Radio::Frequency;
   using FrequencyDelta = Radio::FrequencyDelta;
   using Mode = Modes::Mode;
 
-  explicit MainWindow(QString const & program_info,
-                      QDir    const & temp_directory,
-                      bool            multiple,
-                      MultiSettings * settings,
-                      QWidget       * parent = nullptr);
+  explicit MainWindow(QString const &program_info,
+                      QDir const &temp_directory,
+                      bool multiple,
+                      MultiSettings *settings,
+                      QWidget *parent = nullptr);
   ~MainWindow();
 
 private:
-
   struct SortByReverse
   {
     QString by;
-    bool    reverse;
+    bool reverse;
   };
 
 public slots:
-  void showSoundInError(const QString& errorMsg);
-  void showSoundOutError(const QString& errorMsg);
-  void showStatusMessage(const QString& statusMsg);
+  void showSoundInError(const QString &errorMsg);
+  void showSoundOutError(const QString &errorMsg);
+  void showStatusMessage(const QString &statusMsg);
   void dataSink(qint64 frames);
   void guiUpdate();
   void setXIT(int n);
@@ -128,7 +132,7 @@ public slots:
   bool hasExistingMessageBufferToMe(int *pOffset);
   bool hasExistingMessageBuffer(int submode, int offset, bool drift, int *pPrevOffset);
   bool hasClosedExistingMessageBuffer(int offset);
-  void logCallActivity(CallDetail d, bool spot=true);
+  void logCallActivity(CallDetail d, bool spot = true);
   void logHeardGraph(QString from, QString to);
   QString lookupCallInCompoundCache(QString const &call);
   void cacheActivity(QString key);
@@ -140,11 +144,11 @@ public slots:
   void createGroupCallsignTableRows(QTableWidget *table, const QString &selectedCall, bool &showIconColumn);
   void displayTextForFreq(QString text, int freq, QDateTime date, bool isTx, bool isNewLine, bool isLast);
   void writeNoticeTextToUI(QDateTime date, QString text);
-  int writeMessageTextToUI(QDateTime date, QString text, int freq, bool isTx, int block=-1);
+  int writeMessageTextToUI(QDateTime date, QString text, int freq, bool isTx, int block = -1);
   bool isMessageQueuedForTransmit();
   bool isInDecodeDelayThreshold(int seconds);
   void prependMessageText(QString text);
-  void addMessageText(QString text, bool clear=false, bool selectFirstPlaceholder=false);
+  void addMessageText(QString text, bool clear = false, bool selectFirstPlaceholder = false);
   void confirmThenEnqueueMessage(int timeout, int priority, QString message, int offset, Callback c);
   void enqueueMessage(int priority, QString message, int offset, Callback c);
   void resetMessage();
@@ -152,27 +156,28 @@ public slots:
   void restoreMessage();
   void initializeDummyData();
   void initializeGroupMessageDummyData();
-  bool ensureCallsignSet(bool alert=true);
-  bool ensureKeyNotStuck(QString const& text);
+  bool ensureCallsignSet(bool alert = true);
+  bool ensureKeyNotStuck(QString const &text);
   bool ensureNotIdle();
   bool ensureCanTransmit();
   bool ensureCreateMessageReady(const QString &text);
-  QString createMessage(QString const& text, bool *pDisableTypeahead);
-  QString appendMessage(QString const& text, bool isData, bool *pDisableTypeahead);
-  QString createMessageTransmitQueue(QString const& text, bool reset, bool isData, bool *pDisableTypeahead);
+  QString createMessage(QString const &text, bool *pDisableTypeahead);
+  QString appendMessage(QString const &text, bool isData, bool *pDisableTypeahead);
+  QString createMessageTransmitQueue(QString const &text, bool reset, bool isData, bool *pDisableTypeahead);
   void resetMessageTransmitQueue();
   QPair<QString, int> popMessageFrame();
   void tryNotify(const QString &key);
   void processDecodeEvent(JS8::Event::Variant const &);
+  
 
 protected:
-  void keyPressEvent (QKeyEvent *) override;
+  void keyPressEvent(QKeyEvent *) override;
   void closeEvent(QCloseEvent *) override;
   void childEvent(QChildEvent *) override;
   bool eventFilter(QObject *, QEvent *) override;
 
 private slots:
-  void initialize_fonts ();
+  void initialize_fonts();
   void on_menuModeJS8_aboutToShow();
   void on_menuControl_aboutToShow();
   void on_actionCheck_for_Updates_triggered();
@@ -201,18 +206,18 @@ private slots:
   void on_actionShow_Waterfall_Time_Drift_Controls_triggered(bool checked);
   void on_actionReset_Window_Sizes_triggered();
   void on_actionSettings_triggered();
-  void openSettings(int tab=0);
+  void openSettings(int tab = 0);
   void prepareApi();
   void prepareSpotting();
   void on_spotButton_clicked(bool checked);
-  void on_monitorButton_clicked (bool);
+  void on_monitorButton_clicked(bool);
   void on_actionAbout_triggered();
   void resetPushButtonToggleText(QPushButton *btn);
   void on_stopTxButton_clicked();
   void on_dialFreqUpButton_clicked();
   void on_dialFreqDownButton_clicked();
   void on_actionAdd_Log_Entry_triggered();
-  void on_actionOpen_log_directory_triggered ();
+  void on_actionOpen_log_directory_triggered();
   void on_actionCopyright_Notice_triggered();
   bool decode(qint32 k);
   bool isDecodeReady(int submode, qint32 k, qint32 k0, qint32 *pCurrentDecodeStart, qint32 *pNextDecodeStart, qint32 *pStart, qint32 *pSz, qint32 *pCycle);
@@ -221,7 +226,7 @@ private slots:
   bool decodeProcessQueue(qint32 *pSubmode);
   void decodeStart();
   void decodeBusy(bool b);
-  void decodeDone ();
+  void decodeDone();
   void on_startTxButton_toggled(bool checked);
   void toggleTx(bool start);
   void on_logQSOButton_clicked();
@@ -247,12 +252,12 @@ private slots:
   void buildFrequencyMenu(QMenu *menu);
   void buildHeartbeatMenu(QMenu *menu);
   void buildCQMenu(QMenu *menu);
-  void buildRepeatMenu(QMenu *menu, QPushButton * button, bool isLowInterval, int * interval);
+  void buildRepeatMenu(QMenu *menu, QPushButton *button, bool isLowInterval, int *interval);
   void sendHeartbeat();
   void sendHeartbeatAck(QString to, int snr, QString extra);
   void on_hbMacroButton_toggled(bool checked);
   void on_hbMacroButton_clicked();
-  void sendCQ(bool repeat=false);
+  void sendCQ(bool repeat = false);
   void on_cqMacroButton_toggled(bool checked);
   void on_cqMacroButton_clicked();
   void on_replyMacroButton_clicked();
@@ -260,20 +265,20 @@ private slots:
   void on_infoMacroButton_clicked();
   void on_statusMacroButton_clicked();
   void setShowColumn(QString tableKey, QString columnKey, bool value);
-  bool showColumn(QString tableKey, QString columnKey, bool default_=true);
+  bool showColumn(QString tableKey, QString columnKey, bool default_ = true);
   void buildShowColumnsMenu(QMenu *menu, QString tableKey);
   void setSortBy(QString key, QString value);
-  QString getSortBy(QString const & key, QString const & defaultValue) const;
-  SortByReverse getSortByReverse(QString const & key, QString const & defaultValue) const;
-  void buildSortByMenu(QMenu * menu, QString key, QString defaultValue, QList<QPair<QString, QString> > values);
-  void buildBandActivitySortByMenu(QMenu * menu);
-  void buildCallActivitySortByMenu(QMenu * menu);
+  QString getSortBy(QString const &key, QString const &defaultValue) const;
+  SortByReverse getSortByReverse(QString const &key, QString const &defaultValue) const;
+  void buildSortByMenu(QMenu *menu, QString key, QString defaultValue, QList<QPair<QString, QString>> values);
+  void buildBandActivitySortByMenu(QMenu *menu);
+  void buildCallActivitySortByMenu(QMenu *menu);
   void buildQueryMenu(QMenu *, QString callsign);
   QMap<QString, QString> buildMacroValues();
   void buildSuggestionsMenu(QMenu *menu, QTextEdit *edit, const QPoint &point);
   void buildSavedMessagesMenu(QMenu *menu);
   void buildRelayMenu(QMenu *menu);
-  QAction* buildRelayAction(QString call);
+  QAction *buildRelayAction(QString call);
   void buildEditMenu(QMenu *, QTextEdit *);
   void on_queryButton_pressed();
   void on_macrosMacroButton_pressed();
@@ -283,28 +288,23 @@ private slots:
   QString generateCallDetail(QString selectedCall);
   void on_tableWidgetCalls_cellClicked(int row, int col);
   void on_tableWidgetCalls_cellDoubleClicked(int row, int col);
-  QList<QPair<QString, int>> buildMessageFrames(QString const& text, bool isData, bool *pDisableTypeahead);
+  QList<QPair<QString, int>> buildMessageFrames(QString const &text, bool isData, bool *pDisableTypeahead);
   bool prepareNextMessageFrame();
   bool isFreqOffsetFree(int f, int bw);
   int findFreeFreqOffset(int fmin, int fmax, int bw);
   void checkRepeat();
   void setDrift(int n);
-  void on_tuneButton_clicked (bool);
-  void acceptQSO (QDateTime const&, QString const& call, QString const& grid
-                  , Frequency dial_freq, QString const& mode, QString const& submode
-                  , QString const& rpt_sent, QString const& rpt_received
-                  , QString const& comments
-                  , QString const& name, QDateTime const& QSO_date_on, QString const& operator_call
-                  , QString const& my_call, QString const& my_grid, QByteArray const& ADIF, QVariantMap const &additionalFields);
+  void on_tuneButton_clicked(bool);
+  void acceptQSO(QDateTime const &, QString const &call, QString const &grid, Frequency dial_freq, QString const &mode, QString const &submode, QString const &rpt_sent, QString const &rpt_received, QString const &comments, QString const &name, QDateTime const &QSO_date_on, QString const &operator_call, QString const &my_call, QString const &my_grid, QByteArray const &ADIF, QVariantMap const &additionalFields);
   void on_readFreq_clicked();
-  void on_outAttenuation_valueChanged (int);
-  void rigOpen ();
-  void handle_transceiver_update (Transceiver::TransceiverState const&);
-  void handle_transceiver_failure (QString const& reason);
-  void band_changed ();
-  void monitor (bool);
-  void end_tuning ();
-  void stop_tuning ();
+  void on_outAttenuation_valueChanged(int);
+  void rigOpen();
+  void handle_transceiver_update(Transceiver::TransceiverState const &);
+  void handle_transceiver_failure(QString const &reason);
+  void band_changed();
+  void monitor(bool);
+  void end_tuning();
+  void stop_tuning();
   void stopTuneATU();
   void auto_tx_mode(bool);
   void on_monitorButton_toggled(bool checked);
@@ -320,10 +320,10 @@ private slots:
   bool canSendNetworkMessage();
   void sendNetworkMessage(QString const &type, QString const &message);
   void sendNetworkMessage(QString const &type, QString const &message, const QVariantMap &params);
-  void pskReporterError (QString const &);
+  void pskReporterError(QString const &);
   void TxAgain();
   void checkVersion(bool alertOnUpToDate);
-  void checkStartupWarnings ();
+  void checkStartupWarnings();
   void clearCallsignSelected();
   void refreshTextDisplay();
 
@@ -354,25 +354,24 @@ private:
   Q_SIGNAL void decodedLineReady(QByteArray t);
   Q_SIGNAL void playNotification(const QString &name);
   Q_SIGNAL void initializeNotificationAudioOutputStream(const QAudioDevice &, unsigned) const;
-  Q_SIGNAL void initializeAudioOutputStream (QAudioDevice,
-      unsigned channels, unsigned msBuffered) const;
-  Q_SIGNAL void stopAudioOutputStream () const;
-  Q_SIGNAL void startAudioInputStream (QAudioDevice const&, int framesPerBuffer, AudioDevice * sink,AudioDevice::Channel) const;
-  Q_SIGNAL void suspendAudioInputStream () const;
-  Q_SIGNAL void resumeAudioInputStream () const;
-  Q_SIGNAL void startDetector (AudioDevice::Channel) const;
-  Q_SIGNAL void FFTSize (unsigned) const;
-  Q_SIGNAL void detectorClose () const;
-  Q_SIGNAL void finished () const;
-  Q_SIGNAL void transmitFrequency (double) const;
-  Q_SIGNAL void endTransmitMessage (bool quick = false) const;
-  Q_SIGNAL void tune (bool = true) const;
-  Q_SIGNAL void sendMessage (double frequency, int submode, SoundOutput *, AudioDevice::Channel) const;
-  Q_SIGNAL void outAttenuationChanged (qreal) const;
-  Q_SIGNAL void toggleShorthand () const;
+  Q_SIGNAL void initializeAudioOutputStream(QAudioDevice,
+                                            unsigned channels, unsigned msBuffered) const;
+  Q_SIGNAL void stopAudioOutputStream() const;
+  Q_SIGNAL void startAudioInputStream(QAudioDevice const &, int framesPerBuffer, AudioDevice *sink, AudioDevice::Channel) const;
+  Q_SIGNAL void suspendAudioInputStream() const;
+  Q_SIGNAL void resumeAudioInputStream() const;
+  Q_SIGNAL void startDetector(AudioDevice::Channel) const;
+  Q_SIGNAL void FFTSize(unsigned) const;
+  Q_SIGNAL void detectorClose() const;
+  Q_SIGNAL void finished() const;
+  Q_SIGNAL void transmitFrequency(double) const;
+  Q_SIGNAL void endTransmitMessage(bool quick = false) const;
+  Q_SIGNAL void tune(bool = true) const;
+  Q_SIGNAL void sendMessage(double frequency, int submode, SoundOutput *, AudioDevice::Channel) const;
+  Q_SIGNAL void outAttenuationChanged(qreal) const;
+  Q_SIGNAL void toggleShorthand() const;
 
 private:
-
   QByteArray wisdomFileName() const;
 
   void writeAllTxt(QStringView message);
@@ -382,7 +381,12 @@ private:
   void tableSelectionChanged(QItemSelection const &,
                              QItemSelection const &);
   void setupJS8();
-
+  QString currentCryptoKey() const;
+  bool cryptoKeyValid() const;
+  QString encryptDirectedMessageBody(const QString &text) const;
+  QString decryptEncryptedPayload(const QString &text, bool *ok = nullptr) const;
+  void setupDecryptOutputDock();
+  void appendDecryptedOutput(const CommandDetail &d, const QString &plainText);
   int freq() const { return m_freq; }
 
   void setFreq(int);
@@ -392,11 +396,16 @@ private:
   NetworkAccessManager m_network_manager;
   bool m_valid;
   [[maybe_unused]] bool m_multiple; // Used only in Windows builds
-  MultiSettings * m_multi_settings;
-  QPushButton * m_configurations_button;
-  QSettings * m_settings;
+  MultiSettings *m_multi_settings;
+  QPushButton *m_configurations_button;
+  QSettings *m_settings;
   bool m_settings_read;
   QScopedPointer<Ui::MainWindow> ui;
+    QLineEdit * m_cryptoKeyEdit = nullptr;
+  QCheckBox * m_encryptMsgCheck = nullptr;
+  QCheckBox * m_autoDecryptCheck = nullptr;
+  QDockWidget * m_decryptDock = nullptr;
+QTextEdit   * m_decryptOutput = nullptr;
 
   // other windows
   Configuration m_config;
@@ -409,67 +418,67 @@ private:
   QScopedPointer<HelpTextWindow> m_mouseCmnds;
 
   Transceiver::TransceiverState m_rigState;
-  Frequency  m_lastDialFreq;
+  Frequency m_lastDialFreq;
   QString m_lastBand;
 
-  Detector * m_detector;
+  Detector *m_detector;
   unsigned m_FFTSize;
-  SoundInput * m_soundInput;
-  Modulator * m_modulator;
-  SoundOutput * m_soundOutput;
-  NotificationAudio * m_notification;
+  SoundInput *m_soundInput;
+  Modulator *m_modulator;
+  SoundOutput *m_soundOutput;
+  NotificationAudio *m_notification;
 
   QThread m_networkThread;
   QThread m_audioThread;
   QThread m_notificationAudioThread;
   JS8::Decoder m_decoder;
 
-  qint64  m_secBandChanged;
+  qint64 m_secBandChanged;
 
   Frequency m_freqNominal;
   Frequency m_freqTxNominal;
 
-  int     m_freq;
+  int m_freq;
 
-  qint32  m_XIT;
-  qint32  m_sec0;
-  qint32  m_RxLog;
-  qint32  m_nutc0;
-  qint32  m_TRperiod;
-  qint32  m_inGain;
-  qint32  m_idleMinutes;
-  qint32  m_nSubMode;
+  qint32 m_XIT;
+  qint32 m_sec0;
+  qint32 m_RxLog;
+  qint32 m_nutc0;
+  qint32 m_TRperiod;
+  qint32 m_inGain;
+  qint32 m_idleMinutes;
+  qint32 m_nSubMode;
   FrequencyList_v2::const_iterator m_frequency_list_fcal_iter;
-  qint32  m_i3bit;
+  qint32 m_i3bit;
 
-  bool    m_btxok;		//True if OK to transmit
-  bool    m_decoderBusy;
+  bool m_btxok; // True if OK to transmit
+  bool m_decoderBusy;
   QString m_decoderBusyBand;
-  QMap<qint32, qint32> m_lastDecodeStartMap;  // submode, decode k start position
+  QMap<qint32, qint32> m_lastDecodeStartMap; // submode, decode k start position
   Radio::Frequency m_decoderBusyFreq;
   QDateTime m_decoderBusyStartTime;
-  bool    m_auto;
-  bool    m_restart;
-  bool    m_bDecoded;
-  int     m_currentMessageType;
+  bool m_auto;
+  bool m_restart;
+  bool m_bDecoded;
+  int m_currentMessageType;
   QString m_currentMessage;
-  int     m_currentMessageBits;
-  int     m_lastMessageType;
+  int m_currentMessageBits;
+  int m_lastMessageType;
   QString m_lastMessageSent;
-  bool    m_tuneup;
-  bool    m_bTxTime;
+  bool m_tuneup;
+  bool m_bTxTime;
 
-  int			m_ihsym;
-  float		m_px;
-  float   m_pxmax;
-  float		m_df3;
+  int m_ihsym;
+  float m_px;
+  float m_pxmax;
+  float m_df3;
   quint32 m_iptt = 0;
   quint32 m_iptt0;
-  bool		m_btxok0;
-  double	m_onAirFreq0;
-  bool		m_first_error;
+  bool m_btxok0;
+  double m_onAirFreq0;
+  bool m_first_error;
 
-  char    m_msg[100][80];
+  char m_msg[100][80];
 
   // labels in status bar
   QLabel tx_status_label;
@@ -480,11 +489,11 @@ private:
   QProgressBar progressBar;
   QLabel wpm_label;
 
-  //QPointer<QProcess> proc_js8;
+  // QPointer<QProcess> proc_js8;
 
   QTimer m_guiTimer;
-  QTimer ptt1Timer;                 //StartTx delay
-  QTimer ptt0Timer;                 //StopTx delay
+  QTimer ptt1Timer; // StartTx delay
+  QTimer ptt0Timer; // StopTx delay
   QTimer logQSOTimer;
   QTimer tuneButtonTimer;
   QTimer tuneATU_Timer;
@@ -555,7 +564,8 @@ private:
     int submode;
   };
 
-  struct MessageBuffer {
+  struct MessageBuffer
+  {
     CommandDetail cmd;
     QQueue<CallDetail> compound;
     QList<ActivityDetail> msgs;
@@ -583,55 +593,61 @@ private:
   qint32 m_driftMsMMA;
   qint32 m_driftMsMMA_N;
 
-  enum Priority {
-    PriorityLow    =   10,
-    PriorityNormal =  100,
-    PriorityHigh   = 1000
+  enum Priority
+  {
+    PriorityLow = 10,
+    PriorityNormal = 100,
+    PriorityHigh = 1000
   };
 
-  struct PrioritizedMessage {
-      QDateTime date;
-      int priority;
-      QString message;
-      int offset;
-      Callback callback;
+  struct PrioritizedMessage
+  {
+    QDateTime date;
+    int priority;
+    QString message;
+    int offset;
+    Callback callback;
 
-      friend bool operator <(PrioritizedMessage const &a, PrioritizedMessage const &b){
-          if(a.priority < b.priority){
-              return true;
-          }
-          return a.date < b.date;
+    friend bool operator<(PrioritizedMessage const &a, PrioritizedMessage const &b)
+    {
+      if (a.priority < b.priority)
+      {
+        return true;
       }
+      return a.date < b.date;
+    }
   };
 
-  struct CachedDirectedType {
-      bool isAllcall;
-      QDateTime date;
+  struct CachedDirectedType
+  {
+    bool isAllcall;
+    QDateTime date;
   };
 
-  struct DecodeParams {
-      int submode;
-      int start;
-      int sz;
+  struct DecodeParams
+  {
+    int submode;
+    int start;
+    int sz;
   };
 
   struct FrameCacheKey
   {
-    int     submode;
+    int submode;
     QString frame;
 
-    FrameCacheKey(int     submode,
+    FrameCacheKey(int submode,
                   QString frame)
-    : submode(submode)
-    , frame  (std::move(frame))
-    {}
+        : submode(submode), frame(std::move(frame))
+    {
+    }
 
     bool operator==(FrameCacheKey const &) const noexcept = default;
 
     struct Hash
     {
       std::size_t
-      operator()(FrameCacheKey const & key) const noexcept
+      operator()(FrameCacheKey const &key) const noexcept
       {
         std::size_t const h1 = std::hash<int>{}(key.submode);
         std::size_t const h2 = qHash(key.frame);
@@ -640,26 +656,26 @@ private:
     };
   };
 
-  using FrameCache   = std::unordered_map<FrameCacheKey, QDateTime, FrameCacheKey::Hash>;
+  using FrameCache = std::unordered_map<FrameCacheKey, QDateTime, FrameCacheKey::Hash>;
   using BandActivity = QMap<int, QList<ActivityDetail>>;
 
   QQueue<DecodeParams> m_decoderQueue;
-  FrameCache  m_messageDupeCache; // submode, frame -> date seen
-  QVariantMap m_showColumnsCache; // table column:key -> show boolean
-  QVariantMap m_sortCache; // table key -> sort by
+  FrameCache m_messageDupeCache;                       // submode, frame -> date seen
+  QVariantMap m_showColumnsCache;                      // table column:key -> show boolean
+  QVariantMap m_sortCache;                             // table key -> sort by
   QPriorityQueue<PrioritizedMessage> m_txMessageQueue; // messages to be sent
-  QQueue<QPair<QString, int>> m_txFrameQueue; // frames to be sent
-  QQueue<ActivityDetail> m_rxActivityQueue; // all rx activity queue
-  QQueue<CommandDetail> m_rxCommandQueue; // command queue for processing commands
-  QQueue<CallDetail> m_rxCallQueue; // call detail queue for spots to pskreporter
-  QMap<QString, QString> m_compoundCallCache; // base callsign -> compound callsign
-  QCache<QString, QDateTime> m_txAllcallCommandCache; // callsign -> last tx
-  QCache<int, QDateTime> m_rxRecentCache; // freq -> last rx
-  QCache<int, CachedDirectedType> m_rxDirectedCache; // freq -> last directed rx
-  QCache<QString, int> m_rxCallCache; // call -> last freq seen
-  QMap<int, int> m_rxFrameBlockNumbers; // freq -> block
-  BandActivity m_bandActivity; // freq -> [(text, last timestamp), ...]
-  QMap<int, MessageBuffer> m_messageBuffer; // freq -> (cmd, [frames, ...])
+  QQueue<QPair<QString, int>> m_txFrameQueue;          // frames to be sent
+  QQueue<ActivityDetail> m_rxActivityQueue;            // all rx activity queue
+  QQueue<CommandDetail> m_rxCommandQueue;              // command queue for processing commands
+  QQueue<CallDetail> m_rxCallQueue;                    // call detail queue for spots to pskreporter
+  QMap<QString, QString> m_compoundCallCache;          // base callsign -> compound callsign
+  QCache<QString, QDateTime> m_txAllcallCommandCache;  // callsign -> last tx
+  QCache<int, QDateTime> m_rxRecentCache;              // freq -> last rx
+  QCache<int, CachedDirectedType> m_rxDirectedCache;   // freq -> last directed rx
+  QCache<QString, int> m_rxCallCache;                  // call -> last freq seen
+  QMap<int, int> m_rxFrameBlockNumbers;                // freq -> block
+  BandActivity m_bandActivity;                         // freq -> [(text, last timestamp), ...]
+  QMap<int, MessageBuffer> m_messageBuffer;            // freq -> (cmd, [frames, ...])
   int m_lastClosedMessageBufferOffset;
   QMap<QString, CallDetail> m_callActivity; // call -> (last freq, last timestamp)
 
@@ -668,14 +684,14 @@ private:
 
   QMap<QString, int> m_rxInboxCountCache; // call -> count
 
-  QMap<QString, QMap<QString, CallDetail>> m_callActivityBandCache; // band -> call activity
-  QMap<QString, QMap<int, QList<ActivityDetail>>> m_bandActivityBandCache; // band -> band activity
-  QMap<QString, QString> m_rxTextBandCache; // band -> rx text
+  QMap<QString, QMap<QString, CallDetail>> m_callActivityBandCache;          // band -> call activity
+  QMap<QString, QMap<int, QList<ActivityDetail>>> m_bandActivityBandCache;   // band -> band activity
+  QMap<QString, QString> m_rxTextBandCache;                                  // band -> rx text
   QMap<QString, QMap<QString, QSet<QString>>> m_heardGraphOutgoingBandCache; // band -> heard in
   QMap<QString, QMap<QString, QSet<QString>>> m_heardGraphIncomingBandCache; // band -> heard out
 
   QMap<QString, QDateTime> m_callSelectedTime; // call -> timestamp when callsign was last selected
-  QSet<QString> m_callSeenHeartbeat; // call
+  QSet<QString> m_callSeenHeartbeat;           // call
   int m_previousFreq;
   bool m_shouldRestoreFreq;
   bool m_bandHopped;
@@ -702,43 +718,43 @@ private:
   bool m_transmitting;
   bool m_tune;
   bool m_deadAirTone;
-  bool m_tx_watchdog;           // true when watchdog triggered
+  bool m_tx_watchdog; // true when watchdog triggered
   bool m_block_pwr_tooltip;
   bool m_PwrBandSetOK;
   Frequency m_lastMonitoredFrequency;
-  MessageClient * m_messageClient;
-  MessageServer * m_messageServer;
-  TCPClient * m_n3fjpClient;
-  PSKReporter * m_pskReporter;
+  MessageClient *m_messageClient;
+  MessageServer *m_messageServer;
+  TCPClient *m_n3fjpClient;
+  PSKReporter *m_pskReporter;
   SpotClient *m_spotClient;
   APRSISClient *m_aprsClient;
   DisplayManual m_manual;
-  QVariantHash m_pwrBandTxMemory; // Remembers power level by band
+  QVariantHash m_pwrBandTxMemory;   // Remembers power level by band
   QVariantHash m_pwrBandTuneMemory; // Remembers power level by band for tuning
   QByteArray m_geometryNoControls;
 
   //---------------------------------------------------- private functions
   void readSettings();
-  void set_application_font (QFont const&);
+  void set_application_font(QFont const &);
   void writeSettings();
   void createStatusBar();
   void statusChanged();
   void transmit();
-  void rigFailure (QString const& reason);
+  void rigFailure(QString const &reason);
   void spotSetLocal();
-  void pskSetLocal ();
-  void aprsSetLocal ();
-  void spotReport(int submode, int dial, int offset, int snr, QString const & callsign, QString const & grid);
-  void spotCmd(CommandDetail const & cmd);
-  void spotAprsCmd(CommandDetail const & cmd);
-  void pskLogReport(QString const & mode, int dial, int offset, int snr, QString const & callsign, QString const & grid);
+  void pskSetLocal();
+  void aprsSetLocal();
+  void spotReport(int submode, int dial, int offset, int snr, QString const &callsign, QString const &grid);
+  void spotCmd(CommandDetail const &cmd);
+  void spotAprsCmd(CommandDetail const &cmd);
+  void pskLogReport(QString const &mode, int dial, int offset, int snr, QString const &callsign, QString const &grid);
   void spotAprsGrid(int dial, int offset, int snr, QString callsign, QString grid);
   Radio::Frequency dialFrequency();
   void setSubmode(int submode);
   void updateCurrentBand();
-  void displayDialFrequency ();
-  void transmitDisplay (bool);
-  void postDecode (bool is_new, QString const& message);
+  void displayDialFrequency();
+  void transmitDisplay(bool);
+  void postDecode(bool is_new, QString const &message);
   void displayTransmit();
   void updateModeButtonText();
   void updateButtonDisplay();
@@ -750,14 +766,14 @@ private:
   bool isMyCallIncluded(QString const &text);
   bool isAllCallIncluded(QString const &text);
   bool isGroupCallIncluded(const QString &text);
-  QString callsignSelected(bool useInputText=false);
+  QString callsignSelected(bool useInputText = false);
   void callsignSelectedChanged(QString old, QString current);
   bool isRecentOffset(int submode, int offset);
   void markOffsetRecent(int offset);
   bool isDirectedOffset(int offset, bool *pIsAllCall);
   void markOffsetDirected(int offset, bool isAllCall);
   void clearOffsetDirected(int offset);
-  void processActivity(bool force=false);
+  void processActivity(bool force = false);
   void resetTimeDeltaAverage();
   void processRxActivity();
   void processIdleActivity();
@@ -776,27 +792,27 @@ private:
   QStringList parseRelayPathCallsigns(QString from, QString text);
   void processSpots();
   void processTxQueue();
-  void displayActivity(bool force=false);
+  void displayActivity(bool force = false);
   void displayBandActivity();
   void displayCallActivity();
-  void enable_DXCC_entity (bool on);
-  void setRig (Frequency = 0);  // zero frequency means no change
+  void enable_DXCC_entity(bool on);
+  void setRig(Frequency = 0); // zero frequency means no change
   QDateTime nextTransmitCycle();
   void resetAutomaticIntervalTransmissions(bool stopCQ, bool stopHB);
   void resetCQTimer(bool stop);
   void resetHeartbeatTimer(bool stop);
-  void statusUpdate ();
-  void on_the_minute ();
+  void statusUpdate();
+  void on_the_minute();
   void tryBandHop();
-  void add_child_to_event_filter (QObject *);
-  void remove_child_from_event_filter (QObject *);
-  void setup_status_bar ();
+  void add_child_to_event_filter(QObject *);
+  void remove_child_from_event_filter(QObject *);
+  void setup_status_bar();
 
   void resetIdleTimer();
   void incrementIdleTimer();
-  void tx_watchdog (bool triggered);
-  void write_frequency_entry (QString const& file_name);
-  void write_transmit_entry (QString const& file_name);
+  void tx_watchdog(bool triggered);
+  void write_frequency_entry(QString const &file_name);
+  void write_transmit_entry(QString const &file_name);
 };
 
 #endif // MAINWINDOW_H
